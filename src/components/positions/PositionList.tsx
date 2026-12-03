@@ -8,8 +8,9 @@ import { PositionForm } from './PositionForm';
 import { Modal } from '@/components/common/Modal';
 import { Button } from '@/components/common/Button';
 import { usePositionStore } from '@/store/usePositionStore';
-import { useClosedPositionStore } from '@/store/useClosedPositionStore';
-import { buildClosedPosition } from '@/utils/calculations';
+import { ClosePositionForm } from './ClosePositionForm';
+import { recordPositionClose } from '@/services/storage/positionClose';
+import type { CloseSelection } from '@/utils/positionClose';
 import { loadPositionView, savePositionView, sortPositions, type PositionSort, type PositionColumns } from '@/utils/positionView';
 
 interface PositionListProps {
@@ -22,14 +23,12 @@ export function PositionList({ positions, title = '全部仓位' }: PositionList
   const [editingPosition, setEditingPosition] = useState<Position | undefined>(undefined);
   const [deleteTarget, setDeleteTarget] = useState<EnrichedPosition | null>(null);
   const [closeTarget, setCloseTarget] = useState<EnrichedPosition | null>(null);
-  const [exitPriceInput, setExitPriceInput] = useState('');
   const [view, setView] = useState(loadPositionView);
   useEffect(() => { savePositionView(view); }, [view]);
 
   const addPosition = usePositionStore((s) => s.addPosition);
   const updatePosition = usePositionStore((s) => s.updatePosition);
   const deletePosition = usePositionStore((s) => s.deletePosition);
-  const addClosedPosition = useClosedPositionStore((s) => s.addClosedPosition);
 
   const sortedPositions = sortPositions(positions, view.sort);
 
@@ -58,21 +57,12 @@ export function PositionList({ positions, title = '全部仓位' }: PositionList
 
   function handleOpenClose(position: EnrichedPosition) {
     setCloseTarget(position);
-    // 默认带入当前市价，用户可以手动改成实际成交价
-    setExitPriceInput(position.currentPrice !== null ? String(position.currentPrice) : '');
   }
 
-  function handleConfirmClose() {
+  function handleConfirmClose(exitPrice: number, selection: CloseSelection) {
     if (!closeTarget) return;
-    const exitPrice = parseFloat(exitPriceInput);
-    if (Number.isNaN(exitPrice) || exitPrice <= 0) return;
-
-    const closedAt = new Date().toISOString();
-    const record = buildClosedPosition(closeTarget, exitPrice, closedAt);
-    addClosedPosition(record);
-    deletePosition(closeTarget.id);
+    recordPositionClose(closeTarget, exitPrice, selection);
     setCloseTarget(null);
-    setExitPriceInput('');
   }
 
   return (
@@ -155,34 +145,8 @@ export function PositionList({ positions, title = '全部仓位' }: PositionList
       </Modal>
 
       {/* 平仓弹窗 */}
-      <Modal open={!!closeTarget} onClose={() => setCloseTarget(null)} title="平仓 —— 记录已了结仓位">
-        <p className="text-text-secondary mb-3">
-          将 <span className="text-text-primary font-medium">{closeTarget?.symbol}</span>
-          （{closeTarget?.platform}）标记为已了结，会从当前仓位中移除，并保存到"历史仓位"里作为纪念。
-        </p>
-        <label className="block text-sm text-text-secondary mb-1">卖出价格</label>
-        <input
-          type="number"
-          step="any"
-          className="input-field mb-4"
-          value={exitPriceInput}
-          onChange={(e) => setExitPriceInput(e.target.value)}
-          placeholder="输入实际成交价格"
-          autoFocus
-        />
-        <div className="flex gap-3">
-          <Button variant="secondary" className="flex-1" onClick={() => setCloseTarget(null)}>
-            取消
-          </Button>
-          <Button
-            variant="primary"
-            className="flex-1"
-            onClick={handleConfirmClose}
-            disabled={!exitPriceInput || Number.isNaN(parseFloat(exitPriceInput))}
-          >
-            确认平仓
-          </Button>
-        </div>
+      <Modal open={!!closeTarget} onClose={() => setCloseTarget(null)} title="记录平仓">
+        {closeTarget && <ClosePositionForm position={closeTarget} onSubmit={handleConfirmClose} onCancel={() => setCloseTarget(null)} />}
       </Modal>
     </div>
   );

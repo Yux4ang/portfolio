@@ -55,7 +55,7 @@ export function PositionRow({ position, compact = false, onEdit, onDelete, onClo
           {purchaseTime === null ? <span>{dateLabel}</span> : <time dateTime={new Date(purchaseTime).toISOString()}>{dateLabel}</time>}
         </div>
         <div className="flex gap-1 shrink-0" role="group" aria-label={`${position.symbol} 仓位操作`}>
-          <button type="button" onClick={() => onClosePosition(position)} className="position-action hover:text-brand-500 hover:bg-brand-50" aria-label="平仓" title="平仓（记录为已了结）">
+          <button type="button" onClick={() => onClosePosition(position)} className="position-action hover:text-brand-500 hover:bg-brand-50" aria-label="平仓" title="平仓（支持全部或部分卖出）">
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M4 8h16v12H4zM3 4h18v4H3zM9 12h6" strokeLinejoin="round" /></svg>
           </button>
           <button type="button" onClick={() => onEdit(position)} className="position-action hover:text-brand-500 hover:bg-brand-50" aria-label="编辑" title="编辑">

@@ -9,7 +9,8 @@ import { AssetIcon } from '@/components/common/AssetIcon';
 import { Button } from '@/components/common/Button';
 import { Modal } from '@/components/common/Modal';
 import { useClosedPositionStore } from '@/store/useClosedPositionStore';
-import { formatCurrency, formatPercent, formatQuantity, getPnlColorClass } from '@/utils/formatters';
+import { formatCurrency, formatPercent, getPnlColorClass } from '@/utils/formatters';
+import { formatCloseQuantity } from '@/utils/positionClose';
 
 /** ISO 时间字符串 -> <input type="date"> 需要的 YYYY-MM-DD 格式 */
 function toDateInputValue(isoString: string): string {
@@ -76,8 +77,9 @@ export function ClosedPositionList() {
                 <div className="min-w-0">
                   <div className="font-semibold text-text-primary truncate">{p.symbol}</div>
                   <div className="text-xs text-text-muted truncate">
-                    {p.platform} · {formatQuantity(p.quantity)}
+                    {p.platform} · {formatCloseQuantity(p.quantity)}
                   </div>
+                  <div className="text-xs text-text-secondary mt-1">卖出 {formatCurrency(p.exitPrice * p.quantity)}</div>
                 </div>
 
                 <div className="hidden md:block">

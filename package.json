@@ -9,6 +9,7 @@
     "lint": "oxlint",
     "test:cloud": "node scripts/test-cloud.mjs",
     "test:records": "node --test scripts/test-position-records.mjs",
+    "test:close": "node --test scripts/test-position-close.mjs",
     "test:positions": "node --test scripts/test-position-view.mjs",
     "preview": "vite preview"
   },
