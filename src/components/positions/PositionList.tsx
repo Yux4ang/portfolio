@@ -10,7 +10,6 @@ import { Button } from '@/components/common/Button';
 import { usePositionStore } from '@/store/usePositionStore';
 import { useClosedPositionStore } from '@/store/useClosedPositionStore';
 import { buildClosedPosition } from '@/utils/calculations';
-import { addPositionWithCash } from '@/services/storage/positionPurchase';
 import { loadPositionView, savePositionView, sortPositions, type PositionSort, type PositionColumns } from '@/utils/positionView';
 
 interface PositionListProps {
@@ -27,6 +26,7 @@ export function PositionList({ positions, title = '全部仓位' }: PositionList
   const [view, setView] = useState(loadPositionView);
   useEffect(() => { savePositionView(view); }, [view]);
 
+  const addPosition = usePositionStore((s) => s.addPosition);
   const updatePosition = usePositionStore((s) => s.updatePosition);
   const deletePosition = usePositionStore((s) => s.deletePosition);
   const addClosedPosition = useClosedPositionStore((s) => s.addClosedPosition);
@@ -41,11 +41,11 @@ export function PositionList({ positions, title = '全部仓位' }: PositionList
     setEditingPosition(position);
     setFormOpen(true);
   }
-  function handleSubmit(input: PositionInput, cashAccountId?: string, actualBalance?: number) {
+  function handleSubmit(input: PositionInput) {
     if (editingPosition) {
       updatePosition(editingPosition.id, input);
     } else {
-      addPositionWithCash(input, cashAccountId, actualBalance);
+      addPosition(input);
     }
     setFormOpen(false);
   }

@@ -8,7 +8,7 @@
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "test:cloud": "node scripts/test-cloud.mjs",
-    "test:purchase": "node --test scripts/test-position-purchase.mjs",
+    "test:records": "node --test scripts/test-position-records.mjs",
     "test:positions": "node --test scripts/test-position-view.mjs",
     "preview": "vite preview"
   },
